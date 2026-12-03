@@ -62,7 +62,8 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="min-h-full flex flex-col bg-[#0a0f1a]">
+      <body className="min-h-full flex flex-col bg-white dark:bg-[#0a0f1a]">
+        {" "}
         <ThemeProvider>
           <SplashScreen />
           <Suspense fallback={<div className="h-20" />}>
