@@ -81,7 +81,7 @@ export default function CreateLogEntryModal({ onClose, onCreated }: CreateLogEnt
       className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center"
       onClick={onClose}
     >
-      <div className="relative w-[380px]" onClick={(e) => e.stopPropagation()}>
+      <div className="relative w-[calc(100vw-2rem)] max-w-[380px]" onClick={(e) => e.stopPropagation()}>
         <div className="bg-surface-panel border border-border-interactive rounded-sm p-6">
           <p className="font-heading text-text-faint text-[11px] tracking-[0.2em] mb-4">
             NEW LOG ENTRY

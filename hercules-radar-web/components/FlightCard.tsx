@@ -55,8 +55,8 @@ export default function FlightCard({ flightData }: FlightCardProps) {
       `}
     >
       {/* Main row */}
-      <div className="flex items-center px-6 py-4 gap-0 ">
-        <div className="flex-1">
+      <div className="grid grid-cols-2 gap-3 px-4 py-4 md:flex md:items-center md:gap-0 md:px-6">
+        <div className="md:flex-1">
           <p className="text-[10px] uppercase tracking-widest text-text-muted mb-0.5">
             Callsign
           </p>
@@ -67,18 +67,18 @@ export default function FlightCard({ flightData }: FlightCardProps) {
           </p>
         </div>
 
-        <div className="w-px self-stretch bg-border-subtle mx-3" />
+        <div className="hidden md:block w-px self-stretch bg-border-subtle mx-3" />
 
-        <div className="flex-1">
+        <div className="md:flex-1">
           <p className="text-[10px] uppercase tracking-widest text-text-muted mb-0.5">
             Route
           </p>
           <FlightRoute icao24={flightData.icao24} />
         </div>
 
-        <div className="w-px self-stretch bg-border-subtle mx-3" />
+        <div className="hidden md:block w-px self-stretch bg-border-subtle mx-3" />
 
-        <div className="flex-1">
+        <div className="md:flex-1">
           <p className="text-[10px] uppercase tracking-widest text-text-muted mb-0.5">
             Altitude
           </p>
@@ -87,9 +87,9 @@ export default function FlightCard({ flightData }: FlightCardProps) {
           </p>
         </div>
 
-        <div className="w-px self-stretch bg-border-subtle mx-3" />
+        <div className="hidden md:block w-px self-stretch bg-border-subtle mx-3" />
 
-        <div className="flex-1">
+        <div className="md:flex-1">
           <p className="text-[10px] uppercase tracking-widest text-text-muted mb-0.5">
             Speed
           </p>
@@ -98,9 +98,9 @@ export default function FlightCard({ flightData }: FlightCardProps) {
           </p>
         </div>
 
-        <div className="w-px self-stretch bg-border-subtle mx-3" />
+        <div className="hidden md:block w-px self-stretch bg-border-subtle mx-3" />
 
-        <div className="flex-1">
+        <div className="md:flex-1">
           <p className="text-[10px] uppercase tracking-widest text-text-muted mb-0.5">
             Heading
           </p>
@@ -109,9 +109,9 @@ export default function FlightCard({ flightData }: FlightCardProps) {
           </p>
         </div>
 
-        <div className="w-px self-stretch bg-border-subtle mx-3" />
+        <div className="hidden md:block w-px self-stretch bg-border-subtle mx-3" />
 
-        <div className="flex-shrink-0 flex items-center gap-2">
+        <div className="col-span-2 md:col-span-1 md:flex-shrink-0 flex items-center gap-2 pt-1 md:pt-0">
           <span className="font-mono text-[11px] text-text-secondary bg-surface-card-hover border border-border-subtle rounded-md px-2 py-1">
             {flightData.squawk || "N/A"}
           </span>
@@ -127,10 +127,10 @@ export default function FlightCard({ flightData }: FlightCardProps) {
       {isExpanded && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="border-t border-border-subtle px-6 py-4 flex gap-0"
+          className="border-t border-border-subtle px-4 py-4 flex flex-col gap-5 md:px-6 md:flex-row md:gap-0"
         >
-          {/* LEFT third: Photo + registration */}
-          <div className="flex-1 flex flex-col gap-2">
+          {/* Photo + registration */}
+          <div className="flex flex-col gap-2 md:flex-1">
             <AircraftPhoto
               icao24={flightData.icao24}
               onRegistration={setRegistration}
@@ -166,10 +166,11 @@ export default function FlightCard({ flightData }: FlightCardProps) {
             </p>
           </div>
 
-          <div className="w-px self-stretch bg-border-subtle mx-4" />
+          <div className="hidden md:block w-px self-stretch bg-border-subtle mx-4" />
+          <div className="md:hidden border-t border-border-subtle" />
 
-          {/* MIDDLE third: Map + data */}
-          <div className="flex-1 flex flex-col gap-3">
+          {/* Map + data */}
+          <div className="flex flex-col gap-3 md:flex-1">
             {flightData.latitude && flightData.longitude ? (
               <FlightMap
                 latitude={flightData.latitude}
@@ -219,10 +220,11 @@ export default function FlightCard({ flightData }: FlightCardProps) {
             </div>
           </div>
 
-          <div className="w-px self-stretch bg-border-subtle mx-4" />
+          <div className="hidden md:block w-px self-stretch bg-border-subtle mx-4" />
+          <div className="md:hidden border-t border-border-subtle" />
 
-          {/* RIGHT third: AI */}
-          <div className="flex-1 flex flex-col items-center justify-center gap-3">
+          {/* AI assistant */}
+          <div className="flex flex-col items-center justify-center gap-3 md:flex-1">
             <p className="text-[10px] uppercase tracking-widest text-text-muted">
               AI Assistant
             </p>

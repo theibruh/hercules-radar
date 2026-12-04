@@ -23,7 +23,9 @@ type LogEntryCardProps = {
 };
 
 function timeAgo(dateString: string): string {
-  const seconds = Math.floor((Date.now() - new Date(dateString).getTime()) / 1000);
+  const seconds = Math.floor(
+    (Date.now() - new Date(dateString).getTime()) / 1000,
+  );
   if (seconds < 60) return "just now";
   const minutes = Math.floor(seconds / 60);
   if (minutes < 60) return `${minutes}m ago`;
@@ -33,7 +35,11 @@ function timeAgo(dateString: string): string {
   return `${days}d ago`;
 }
 
-export default function LogEntryCard({ entry, isOwner, onChanged }: LogEntryCardProps) {
+export default function LogEntryCard({
+  entry,
+  isOwner,
+  onChanged,
+}: LogEntryCardProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -73,7 +79,7 @@ export default function LogEntryCard({ entry, isOwner, onChanged }: LogEntryCard
           <div className="relative">
             <button
               onClick={() => setMenuOpen((v) => !v)}
-              className="opacity-0 group-hover:opacity-100 transition-opacity text-text-muted hover:text-text-primary text-[16px] leading-none px-1"
+              className="opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity text-text-muted hover:text-text-primary text-[16px] leading-none px-1"
               aria-label="Post options"
             >
               ⋯
@@ -132,7 +138,9 @@ export default function LogEntryCard({ entry, isOwner, onChanged }: LogEntryCard
         />
       ) : (
         <div className="w-full h-44 mt-2 bg-surface-card-hover flex items-center justify-center">
-          <span className="font-heading text-text-muted text-[12px]">No photo</span>
+          <span className="font-heading text-text-muted text-[12px]">
+            No photo
+          </span>
         </div>
       )}
 
@@ -160,7 +168,9 @@ export default function LogEntryCard({ entry, isOwner, onChanged }: LogEntryCard
                 <p className="font-heading text-[9px] uppercase tracking-widest text-text-muted mb-0.5">
                   Registration
                 </p>
-                <p className="font-mono text-[12px] text-text-primary">{entry.registration}</p>
+                <p className="font-mono text-[12px] text-text-primary">
+                  {entry.registration}
+                </p>
               </div>
             )}
             {entry.location && (
@@ -168,7 +178,9 @@ export default function LogEntryCard({ entry, isOwner, onChanged }: LogEntryCard
                 <p className="font-heading text-[9px] uppercase tracking-widest text-text-muted mb-0.5">
                   Location
                 </p>
-                <p className="font-mono text-[12px] text-text-primary">{entry.location}</p>
+                <p className="font-mono text-[12px] text-text-primary">
+                  {entry.location}
+                </p>
               </div>
             )}
           </div>
@@ -181,7 +193,9 @@ export default function LogEntryCard({ entry, isOwner, onChanged }: LogEntryCard
         )}
 
         <div className="flex justify-between items-center pt-2 border-t border-border-subtle mt-1">
-          <p className="font-mono text-text-muted text-[10px]">{timeAgo(entry.createdAt)}</p>
+          <p className="font-mono text-text-muted text-[10px]">
+            {timeAgo(entry.createdAt)}
+          </p>
         </div>
       </div>
     </div>

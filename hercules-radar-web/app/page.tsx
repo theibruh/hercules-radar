@@ -2,7 +2,9 @@ import FlightList from "@/components/FlightList";
 import { Flight } from "@/types/flight";
 import { headers } from "next/headers";
 
-async function getFlights(region: string): Promise<{ flights: Flight[]; timestamp: string }> {
+async function getFlights(
+  region: string,
+): Promise<{ flights: Flight[]; timestamp: string }> {
   const headersList = await headers();
   const host = headersList.get("host") ?? "localhost:3000";
   const protocol = headersList.get("x-forwarded-proto") ?? "http";
@@ -29,7 +31,8 @@ export default async function Home({ searchParams }: HomeProps) {
   const { flights, timestamp } = await getFlights(selectedRegion);
 
   return (
-    <main className="min-h-screen p-6">
+    <main className="min-h-screen p-4 md:p-6">
+      {" "}
       <div className="max-w-5xl mx-auto flex flex-col gap-3">
         <FlightList
           key={selectedRegion}
