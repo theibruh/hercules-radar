@@ -7,10 +7,11 @@ import { useTheme } from "@/components/ThemeProvider";
 
 type AuthCardProps = {
   onClose: () => void;
+  verifiedBanner?: boolean;
 };
 
-export default function AuthCard({ onClose }: AuthCardProps) {
-  const [mode, setMode] = useState<"signup" | "signin">("signup");
+export default function AuthCard({ onClose, verifiedBanner }: AuthCardProps) {
+  const [mode, setMode] = useState<"signup" | "signin">(verifiedBanner ? "signin" : "signup");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
@@ -124,6 +125,12 @@ export default function AuthCard({ onClose }: AuthCardProps) {
             <p className="font-heading text-text-muted text-[11px] tracking-[0.2em] mb-1">
               ACCOUNT ACCESS
             </p>
+
+            {verifiedBanner && (
+              <p className="text-[12px] font-heading tracking-[0.05em] mt-2 mb-3 text-green-500">
+                Your email is verified — sign in below.
+              </p>
+            )}
 
             {confirmationSent ? (
               <div className="pt-4">

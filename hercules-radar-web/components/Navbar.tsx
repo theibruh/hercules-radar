@@ -18,6 +18,7 @@ export default function Navbar() {
   const { theme, toggleTheme } = useTheme();
   const [mounted, setMounted] = useState<boolean>(false);
   const [showAuth, setShowAuth] = useState(false);
+  const [justVerified, setJustVerified] = useState(false);
   const [confirmingSignOut, setConfirmingSignOut] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const { user } = useUser();
@@ -25,6 +26,15 @@ export default function Navbar() {
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  useEffect(() => {
+    const errorCode = searchParams.get("error_code");
+    if (errorCode === "otp_expired") {
+      setJustVerified(true);
+      setShowAuth(true);
+      router.replace(pathname);
+    }
+  }, [searchParams, pathname, router]);
 
   async function handleSignOut() {
     setSigningOut(true);
@@ -211,7 +221,7 @@ export default function Navbar() {
         </div>
       </nav>
 
-      {showAuth && <AuthCard onClose={() => setShowAuth(false)} />}
+      {showAuth && <AuthCard onClose={() => setShowAuth(false)} verifiedBanner={justVerified} />}
     </>
   );
 }
