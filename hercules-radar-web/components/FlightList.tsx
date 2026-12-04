@@ -50,7 +50,7 @@ export default function FlightList({
 
   return (
     <>
-      <div className="flex items-center justify-between text-[11px] text-text-muted uppercase tracking-widest border-b border-border-subtle pb-3 mb-2">
+      <div className="flex flex-col gap-1.5 md:flex-row md:items-center md:justify-between text-[11px] text-text-muted uppercase tracking-widest border-b border-border-subtle pb-3 mb-2">
         <span>
           Region:{" "}
           <span className="text-text-primary font-bold">
