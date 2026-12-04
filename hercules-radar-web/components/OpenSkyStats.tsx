@@ -1,7 +1,7 @@
 export default function OpenSkyStats() {
   return (
     <div className="my-8">
-      <div className="grid grid-cols-3 gap-6 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 md:gap-6 mb-6">
         <div>
           <p className="font-heading text-accent text-2xl font-bold">2,000+</p>
           <p className="font-heading text-text-muted text-[11px] uppercase tracking-widest mt-1">
