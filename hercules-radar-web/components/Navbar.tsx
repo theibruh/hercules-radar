@@ -208,8 +208,11 @@ export default function Navbar() {
         {/* Top row */}
         <div className="max-w-7xl mx-auto flex items-center justify-between px-4 md:px-6 py-3">
           <div className="flex items-center gap-10 min-w-0">
-            <Link href="/" className="flex items-center gap-2 md:gap-3 min-w-0">
-              <div className="relative w-9 h-9 md:w-11 md:h-11 flex-shrink-0">
+            <Link
+              href="/"
+              className="flex items-center gap-2.5 md:gap-3 min-w-0 cursor-pointer active:opacity-70 md:hover:opacity-80 transition-opacity"
+            >
+              <div className="relative w-10 h-10 md:w-11 md:h-11 flex-shrink-0">
                 <Image
                   src="/SpruceGoose-transparent.png"
                   alt="Hercules Radar"
@@ -218,7 +221,7 @@ export default function Navbar() {
                   className="object-contain"
                 />
               </div>
-              <span className="text-text-primary font-heading font-bold text-[13px] md:text-xl tracking-wider md:tracking-widest whitespace-nowrap">
+              <span className="text-text-primary font-heading font-bold text-sm md:text-xl tracking-wider md:tracking-widest whitespace-nowrap">
                 HERCULES RADAR
               </span>
             </Link>
@@ -250,7 +253,7 @@ export default function Navbar() {
           </div>
 
           {/* Mobile right side */}
-          <div className="flex md:hidden items-center gap-2 flex-shrink-0">
+          <div className="flex md:hidden items-center gap-1.5 flex-shrink-0">
             {renderThemeToggle("shutter-clip-mobile")}
             {mounted && (user ? avatar : signInButton)}
             <button
@@ -267,8 +270,29 @@ export default function Navbar() {
 
         {/* Mobile filter bar — only on homepage */}
         {pathname === "/" && (
-          <div className="md:hidden border-t border-border-subtle px-4 py-3 flex items-center gap-3">
-            <div className="flex-1 min-w-0">{searchBar}</div>
+          <div className="md:hidden border-t border-border-subtle px-4 py-3 flex items-end gap-3">
+            <div className="flex-1 min-w-0">
+              <div className="flex flex-col items-start gap-0.5 border-b border-border-interactive pb-1">
+                <span className="font-heading text-text-muted tracking-[0.2em] uppercase text-[8px]">
+                  Search
+                </span>
+                <input
+                  type="text"
+                  placeholder="Callsign"
+                  defaultValue={searchParams.get("search") ?? ""}
+                  onChange={(e) => {
+                    const params = new URLSearchParams(searchParams.toString());
+                    if (e.target.value) {
+                      params.set("search", e.target.value);
+                    } else {
+                      params.delete("search");
+                    }
+                    router.push(`/?${params.toString()}`);
+                  }}
+                  className="font-heading bg-transparent border-0 outline-none text-text-primary text-[13px] font-semibold tracking-wide w-full placeholder:text-text-muted"
+                />
+              </div>
+            </div>
             <RegionSelector selectedRegion={selectedRegion} compact />
           </div>
         )}

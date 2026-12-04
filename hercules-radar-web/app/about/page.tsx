@@ -8,10 +8,30 @@ import OpenSkyStats from "@/components/OpenSkyStats";
 import SpruceGooseCarousel from "@/components/SpruceGooseCarousel";
 
 const SECTIONS = [
-  { id: "spruce-goose", number: "01", title: "The Spruce Goose", short: "Spruce Goose" },
-  { id: "why-hercules-radar", number: "02", title: "Why Hercules Radar", short: "Why HR" },
-  { id: "how-tracking-works", number: "03", title: "How Tracking Works", short: "How" },
-  { id: "opensky-network", number: "04", title: "The OpenSky Network", short: "OpenSky" },
+  {
+    id: "spruce-goose",
+    number: "01",
+    title: "The Spruce Goose",
+    short: "Spruce Goose",
+  },
+  {
+    id: "why-hercules-radar",
+    number: "02",
+    title: "Why Hercules Radar",
+    short: "Why HR",
+  },
+  {
+    id: "how-tracking-works",
+    number: "03",
+    title: "How Tracking Works",
+    short: "How",
+  },
+  {
+    id: "opensky-network",
+    number: "04",
+    title: "The OpenSky Network",
+    short: "OpenSky",
+  },
 ];
 
 export default function AboutPage() {
@@ -79,7 +99,8 @@ export default function AboutPage() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto md:flex md:gap-12 px-4 md:px-6 pt-2 md:pt-8">
+      <div className="max-w-7xl mx-auto md:flex md:gap-12 px-4 md:px-6 pt-12 md:pt-8">
+        {" "}
         {/* Desktop sidebar */}
         <aside className="hidden md:flex w-[220px] flex-shrink-0 sticky top-28 self-start flex-col gap-5">
           {SECTIONS.map((section) => (
@@ -92,16 +113,20 @@ export default function AboutPage() {
                   : "border-transparent text-text-muted hover:text-text-hover"
               }`}
             >
-              <span className="text-[10px] font-semibold">{section.number}</span>
+              <span className="text-[10px] font-semibold">
+                {section.number}
+              </span>
               <span className="text-[12px] font-semibold tracking-[0.15em] uppercase">
                 {section.title}
               </span>
             </a>
           ))}
         </aside>
-
         <div className="flex-1 max-w-[640px] pb-24">
-          <section id="spruce-goose" className="scroll-mt-32 md:scroll-mt-28 mb-20 md:mb-24">
+          <section
+            id="spruce-goose"
+            className="scroll-mt-44 md:scroll-mt-28 mb-20 md:mb-24"
+          >
             <p className="font-heading text-text-muted text-[11px] tracking-[0.2em] mb-2">
               01 / 04
             </p>
@@ -111,11 +136,12 @@ export default function AboutPage() {
             <p className="font-serif text-text-primary text-[15px] md:text-[16px] leading-[1.75] mb-4">
               Built during the Second World War, the H-4 Hercules was Howard
               Hughes&apos;s answer to a wartime steel shortage and wartime
-              restrictions on aluminum forced the entire airframe to be built from
-              laminated birch instead, which is exactly where its dismissive
-              nickname came from, despite never actually containing any spruce at
-              all. At 320 feet, its wingspan was the largest of any aircraft ever
-              built, a record that stood for over seventy years.
+              restrictions on aluminum forced the entire airframe to be built
+              from laminated birch instead, which is exactly where its
+              dismissive nickname came from, despite never actually containing
+              any spruce at all. At 320 feet, its wingspan was the largest of
+              any aircraft ever built, a record that stood for over seventy
+              years.
             </p>
 
             {/* Mobile-only carousel */}
@@ -133,8 +159,8 @@ export default function AboutPage() {
                 className="rounded-lg w-full h-auto"
               />
               <figcaption className="font-heading text-text-muted text-[15px] mt-2">
-                The Hercules during construction. Source: San Diego Air and Space
-                Museum / SDASM Archives, public domain.
+                The Hercules during construction. Source: San Diego Air and
+                Space Museum / SDASM Archives, public domain.
               </figcaption>
             </figure>
 
@@ -148,17 +174,18 @@ export default function AboutPage() {
               />
               <figcaption className="font-heading text-text-muted text-[15px] mt-2">
                 The Hercules&apos; wingspan against other giants of aviation
-                history. &ldquo;Giant planes comparison&rdquo; by Clem Tillier, CC
-                BY-SA 2.5.
+                history. &ldquo;Giant planes comparison&rdquo; by Clem Tillier,
+                CC BY-SA 2.5.
               </figcaption>
             </figure>
 
             <p className="font-serif text-text-primary text-[15px] md:text-[16px] leading-[1.75] mb-4">
               On November 2, 1947, Howard Hughes climbed into the cockpit of the
-              largest aircraft ever built and taxied it across Long Beach Harbor.
-              What happened next was never meant to make history the way it did.
-              The H-4 Hercules lifted roughly seventy feet off the water and flew
-              for about a mile before touching back down. It never flew again.
+              largest aircraft ever built and taxied it across Long Beach
+              Harbor. What happened next was never meant to make history the way
+              it did. The H-4 Hercules lifted roughly seventy feet off the water
+              and flew for about a mile before touching back down. It never flew
+              again.
             </p>
 
             <figure className="hidden md:block my-8">
@@ -184,15 +211,16 @@ export default function AboutPage() {
               Watch original footage of the flight ↗
             </a>
             <p className="font-serif text-text-primary text-[15px] md:text-[16px] leading-[1.75]">
-              Before Congress, Hughes had defended the project against accusations
-              of waste with a line that would outlive the aircraft itself:
+              Before Congress, Hughes had defended the project against
+              accusations of waste with a line that would outlive the aircraft
+              itself:
               <br />
               <br />
               <span className="italic font-bold">
-                &ldquo;I have put the sweat of my life into this thing, I have my
-                reputation rolled up in it, and I have stated serveral times that
-                if it is a failure, I will probably leave this country and never
-                return, and I mean it.&rdquo;
+                &ldquo;I have put the sweat of my life into this thing, I have
+                my reputation rolled up in it, and I have stated serveral times
+                that if it is a failure, I will probably leave this country and
+                never return, and I mean it.&rdquo;
               </span>
               <br />
               <br />
@@ -217,7 +245,10 @@ export default function AboutPage() {
             </figure>
           </section>
 
-          <section id="why-hercules-radar" className="scroll-mt-32 md:scroll-mt-28 mb-20 md:mb-24">
+          <section
+            id="why-hercules-radar"
+            className="scroll-mt-32 md:scroll-mt-28 mb-20 md:mb-24"
+          >
             <p className="font-heading text-text-muted text-[11px] tracking-[0.2em] mb-2">
               02 / 04
             </p>
@@ -233,12 +264,12 @@ export default function AboutPage() {
               >
                 Hughes H-4 Hercules
               </a>{" "}
-              never proved itself the way Hughes intended. It flew once, for about
-              a mile, and never again. But seventy years on, it still commands
-              attention: an aircraft built at the edge of what engineering could
-              manage, in service of something genuinely audacious. That same
-              regard for ambitious, hands-on engineering is what this project
-              borrows its name from.
+              never proved itself the way Hughes intended. It flew once, for
+              about a mile, and never again. But seventy years on, it still
+              commands attention: an aircraft built at the edge of what
+              engineering could manage, in service of something genuinely
+              audacious. That same regard for ambitious, hands-on engineering is
+              what this project borrows its name from.
             </p>
 
             <figure className="my-8 max-w-[220px] md:max-w-[280px]">
@@ -251,22 +282,25 @@ export default function AboutPage() {
                 />
               </div>
               <figcaption className="font-heading text-text-muted text-[11px] mt-2">
-                Viewed from directly overhead, an aircraft&apos;s silhouette and a
-                bird&apos;s collapse into nearly the same shape.
+                Viewed from directly overhead, an aircraft&apos;s silhouette and
+                a bird&apos;s collapse into nearly the same shape.
               </figcaption>
             </figure>
 
             <p className="font-serif text-text-primary text-[15px] md:text-[16px] leading-[1.75]">
               The logo leans into exactly that. It shows a goose from above, its
               wings spread like an aircraft in flight. It's a direct nod to the
-              Hercules's old nickname, the "Spruce Goose," but this time it's worn
-              deliberately. Hercules reflects the ambition behind the project and
-              the myth behind the name, while Radar simply describes what the tool
-              actually does.
+              Hercules's old nickname, the "Spruce Goose," but this time it's
+              worn deliberately. Hercules reflects the ambition behind the
+              project and the myth behind the name, while Radar simply describes
+              what the tool actually does.
             </p>
           </section>
 
-          <section id="how-tracking-works" className="scroll-mt-32 md:scroll-mt-28 mb-20 md:mb-24">
+          <section
+            id="how-tracking-works"
+            className="scroll-mt-32 md:scroll-mt-28 mb-20 md:mb-24"
+          >
             <p className="font-heading text-text-muted text-[11px] tracking-[0.2em] mb-2">
               03 / 04
             </p>
@@ -277,7 +311,10 @@ export default function AboutPage() {
             <SquawkExample />
           </section>
 
-          <section id="opensky-network" className="scroll-mt-32 md:scroll-mt-28 mb-20 md:mb-24">
+          <section
+            id="opensky-network"
+            className="scroll-mt-32 md:scroll-mt-28 mb-20 md:mb-24"
+          >
             <p className="font-heading text-text-muted text-[11px] tracking-[0.2em] mb-2">
               04 / 04
             </p>
@@ -299,7 +336,8 @@ export default function AboutPage() {
               changed since: keep that data open, for anyone.
             </p>
             <p className="font-serif text-text-primary text-[15px] md:text-[16px] leading-[1.75]">
-              None of it comes from a fleet of proprietary sensors. It comes from{" "}
+              None of it comes from a fleet of proprietary sensors. It comes
+              from{" "}
               <span className="font-bold text-accent-strong">
                 thousands of volunteers
               </span>{" "}

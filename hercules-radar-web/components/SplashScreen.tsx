@@ -54,12 +54,12 @@ export default function SplashScreen() {
     <div
       className={`
         fixed inset-0 z-50 flex flex-col items-center justify-center
-        bg-surface-nav transition-opacity duration-500
+        bg-surface-nav transition-opacity duration-500 px-5
         ${isFading ? "opacity-0" : "opacity-100"}
       `}
     >
       {/* Goose reveal animation */}
-      <div className="relative w-[150px] h-[150px] mb-8">
+      <div className="relative w-[120px] h-[120px] md:w-[150px] md:h-[150px] mb-6 md:mb-8">
         <img
           src="/SpruceGoose-transparent.png"
           alt="Hercules Radar"
@@ -74,25 +74,25 @@ export default function SplashScreen() {
       </div>
 
       {/* Title */}
-      <h1 className="text-3xl font-bold text-text-primary tracking-wide mb-1">
+      <h1 className="text-2xl md:text-3xl font-bold text-text-primary tracking-wide mb-1">
         Hercules Radar
       </h1>
-      <p className="text-text-muted text-xs uppercase tracking-[0.12em] mb-8">
+      <p className="text-text-muted text-[11px] md:text-xs uppercase tracking-[0.12em] mb-6 md:mb-8">
         The way of the future
       </p>
 
       {/* Did you know card */}
-      <div className="bg-surface-card border border-border-subtle rounded-xl px-7 py-5 max-w-[420px] text-center">
+      <div className="bg-surface-card border border-border-subtle rounded-xl px-5 py-4 md:px-7 md:py-5 w-full max-w-[420px] text-center">
         <p className="text-accent-strong/60 text-[10px] uppercase tracking-[0.12em] mb-2.5">
           Did you know?
         </p>
-        <p className="font-mono text-text-secondary text-[13px] leading-relaxed">
+        <p className="font-mono text-text-secondary text-[12px] md:text-[13px] leading-relaxed">
           {fact}
         </p>
       </div>
 
       {/* Loading dots */}
-      <div className="flex gap-1.5 mt-8">
+      <div className="flex gap-1.5 mt-6 md:mt-8">
         <span className="w-1.5 h-1.5 rounded-full bg-accent/50 animate-[dotPulse_1.2s_ease-in-out_infinite]" />
         <span className="w-1.5 h-1.5 rounded-full bg-accent/50 animate-[dotPulse_1.2s_ease-in-out_0.2s_infinite]" />
         <span className="w-1.5 h-1.5 rounded-full bg-accent/50 animate-[dotPulse_1.2s_ease-in-out_0.4s_infinite]" />
