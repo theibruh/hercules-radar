@@ -193,7 +193,7 @@ export default function AiChatWidget() {
             {!answer && !errorMessage && gooseState !== "thinking" && (
               <div className="flex flex-col items-center justify-center py-6 gap-3">
                 <GooseMascot state="idle" size={64} />
-                <p className="text-text-muted text-[12px] text-center leading-relaxed">
+                <p className="text-text-secondary text-[12px] text-center leading-relaxed">
                   {activeFlight
                     ? `Ask me anything about ${flightLabel}`
                     : "Ask me about flights, airlines, aircraft, or aviation"
@@ -243,7 +243,7 @@ export default function AiChatWidget() {
 
           {/* Usage counter */}
           {remainingQuestions !== null && (
-            <p className="text-[10px] text-text-muted text-center py-1 shrink-0">
+            <p className="text-[10px] text-text-secondary text-center py-1 shrink-0">
               {remainingQuestions} of 20 questions remaining today
             </p>
           )}

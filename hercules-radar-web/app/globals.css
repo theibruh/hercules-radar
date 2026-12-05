@@ -53,6 +53,14 @@
 
   --color-accent-strong: #c2410c;
   --color-success: #16a34a;
+
+  /* ---- Panel and nav tokens ---- */
+  --color-surface-panel: #c9a882;
+  --color-text-panel-bright: #2a2a28;
+  --color-text-faint: rgba(42, 42, 40, 0.2);
+  --color-text-hover: rgba(42, 42, 40, 0.75);
+  --color-border-interactive: rgba(41, 37, 30, 0.2);
+  --color-surface-hover: rgba(41, 37, 30, 0.06);
 }
 
 @theme inline {
