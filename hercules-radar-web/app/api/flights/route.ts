@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { Flight } from "@/types/flight";
 import { Region } from "@/types/regions";
 import { getOpenSkyAccessToken } from "@/lib/opensky-auth";
+import { DEMO_FLIGHTS, DEMO_TIMESTAMP } from "@/lib/demo-flights";
 
 const REGIONS: Record<string, Region> = {
   australia:     { lamin: -44, lomin: 113,  lamax: -10, lomax: 154 },
@@ -59,10 +60,8 @@ export async function GET(request: NextRequest) {
     clearTimeout(fetchTimeout);
 
     if (!response.ok) {
-      return NextResponse.json(
-        { error: "OpenSky API error", flights: [], timestamp: "N/A" },
-        { status: response.status }
-      );
+      console.warn("[/api/flights] OpenSky returned", response.status, "serving demo data");
+      return NextResponse.json({ flights: DEMO_FLIGHTS, timestamp: DEMO_TIMESTAMP });
     }
 
     const data = await response.json();
@@ -75,20 +74,9 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ flights, timestamp });
 
   } catch (fetchError) {
-    const errorMessage = fetchError instanceof Error ? fetchError.message : "Unknown error";
-    const isTimeout = errorMessage.includes("abort") || errorMessage.includes("Timeout");
+    console.warn("[/api/flights] OpenSky unreachable, serving demo data:", fetchError);
 
-    console.error("[/api/flights] Fetch failed:", fetchError);
-
-    return NextResponse.json(
-      {
-        error: isTimeout
-          ? "OpenSky unreachable from this server. Flights load on localhost."
-          : "Failed to fetch flights",
-        flights: [],
-        timestamp: "N/A",
-      },
-      { status: 503 },
-    );
+    // Graceful degradation: serve demo flights so the UI always has markers
+    return NextResponse.json({ flights: DEMO_FLIGHTS, timestamp: DEMO_TIMESTAMP });
   }
 }
