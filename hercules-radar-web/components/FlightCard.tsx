@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import AircraftPhoto from "@/components/AircraftPhoto";
 import FlightRoute from "@/components/FlightRoute";
 import { getCategoryLabel } from "@/lib/aircraftCategory";
+import { useAiChat } from "@/contexts/AiChatContext";
 
 const FlightMap = dynamic(() => import("@/components/FlightMap"), {
   ssr: false,
@@ -24,6 +25,7 @@ export default function FlightCard({ flightData }: FlightCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [registration, setRegistration] = useState<string | null>(null);
   const [aircraftModel, setAircraftModel] = useState<{ manufacturer: string | null; type: string | null } | null>(null);
+  const { openChat } = useAiChat();
 
   const isEmergency = ["7700", "7600", "7500"].includes(
     flightData.squawk ?? "",
@@ -55,8 +57,8 @@ export default function FlightCard({ flightData }: FlightCardProps) {
       `}
     >
       {/* Main row */}
-      <div className="grid grid-cols-2 gap-3 px-4 py-4 md:flex md:items-center md:gap-0 md:px-6">
-        <div className="md:flex-1">
+      <div className="flex items-center px-6 py-4 gap-0 ">
+        <div className="flex-1">
           <p className="text-[10px] uppercase tracking-widest text-text-muted mb-0.5">
             Callsign
           </p>
@@ -67,18 +69,18 @@ export default function FlightCard({ flightData }: FlightCardProps) {
           </p>
         </div>
 
-        <div className="hidden md:block w-px self-stretch bg-border-subtle mx-3" />
+        <div className="w-px self-stretch bg-border-subtle mx-3" />
 
-        <div className="md:flex-1">
+        <div className="flex-1">
           <p className="text-[10px] uppercase tracking-widest text-text-muted mb-0.5">
             Route
           </p>
           <FlightRoute icao24={flightData.icao24} />
         </div>
 
-        <div className="hidden md:block w-px self-stretch bg-border-subtle mx-3" />
+        <div className="w-px self-stretch bg-border-subtle mx-3" />
 
-        <div className="md:flex-1">
+        <div className="flex-1">
           <p className="text-[10px] uppercase tracking-widest text-text-muted mb-0.5">
             Altitude
           </p>
@@ -87,9 +89,9 @@ export default function FlightCard({ flightData }: FlightCardProps) {
           </p>
         </div>
 
-        <div className="hidden md:block w-px self-stretch bg-border-subtle mx-3" />
+        <div className="w-px self-stretch bg-border-subtle mx-3" />
 
-        <div className="md:flex-1">
+        <div className="flex-1">
           <p className="text-[10px] uppercase tracking-widest text-text-muted mb-0.5">
             Speed
           </p>
@@ -98,9 +100,9 @@ export default function FlightCard({ flightData }: FlightCardProps) {
           </p>
         </div>
 
-        <div className="hidden md:block w-px self-stretch bg-border-subtle mx-3" />
+        <div className="w-px self-stretch bg-border-subtle mx-3" />
 
-        <div className="md:flex-1">
+        <div className="flex-1">
           <p className="text-[10px] uppercase tracking-widest text-text-muted mb-0.5">
             Heading
           </p>
@@ -109,9 +111,9 @@ export default function FlightCard({ flightData }: FlightCardProps) {
           </p>
         </div>
 
-        <div className="hidden md:block w-px self-stretch bg-border-subtle mx-3" />
+        <div className="w-px self-stretch bg-border-subtle mx-3" />
 
-        <div className="col-span-2 md:col-span-1 md:flex-shrink-0 flex items-center gap-2 pt-1 md:pt-0">
+        <div className="flex-shrink-0 flex items-center gap-2">
           <span className="font-mono text-[11px] text-text-secondary bg-surface-card-hover border border-border-subtle rounded-md px-2 py-1">
             {flightData.squawk || "N/A"}
           </span>
@@ -127,10 +129,10 @@ export default function FlightCard({ flightData }: FlightCardProps) {
       {isExpanded && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="border-t border-border-subtle px-4 py-4 flex flex-col gap-5 md:px-6 md:flex-row md:gap-0"
+          className="border-t border-border-subtle px-6 py-4 flex gap-0"
         >
-          {/* Photo + registration */}
-          <div className="flex flex-col gap-2 md:flex-1">
+          {/* LEFT third: Photo + registration */}
+          <div className="flex-1 flex flex-col gap-2">
             <AircraftPhoto
               icao24={flightData.icao24}
               onRegistration={setRegistration}
@@ -166,11 +168,10 @@ export default function FlightCard({ flightData }: FlightCardProps) {
             </p>
           </div>
 
-          <div className="hidden md:block w-px self-stretch bg-border-subtle mx-4" />
-          <div className="md:hidden border-t border-border-subtle" />
+          <div className="w-px self-stretch bg-border-subtle mx-4" />
 
-          {/* Map + data */}
-          <div className="flex flex-col gap-3 md:flex-1">
+          {/* MIDDLE third: Map + data */}
+          <div className="flex-1 flex flex-col gap-3">
             {flightData.latitude && flightData.longitude ? (
               <FlightMap
                 latitude={flightData.latitude}
@@ -220,17 +221,19 @@ export default function FlightCard({ flightData }: FlightCardProps) {
             </div>
           </div>
 
-          <div className="hidden md:block w-px self-stretch bg-border-subtle mx-4" />
-          <div className="md:hidden border-t border-border-subtle" />
+          <div className="w-px self-stretch bg-border-subtle mx-4" />
 
-          {/* AI assistant */}
-          <div className="flex flex-col items-center justify-center gap-3 md:flex-1">
+          {/* RIGHT third: AI */}
+          <div className="flex-1 flex flex-col items-center justify-center gap-3">
             <p className="text-[10px] uppercase tracking-widest text-text-muted">
               AI Assistant
             </p>
             <button
-              onClick={(e) => e.stopPropagation()}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-accent-strong text-[12px] bg-accent-wash border border-accent-strong/35 hover:bg-accent-strong/18 hover:border-accent-strong/60 hover:shadow-[0_0_12px_rgba(249,115,22,0.15)] transition-all duration-200"
+              onClick={(e) => {
+                e.stopPropagation();
+                openChat(flightData);
+              }}
+              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-accent-strong text-[12px] bg-accent-wash border border-accent-strong/35 hover:bg-accent-strong/18 hover:border-accent-strong/60 hover:shadow-[0_0_12px_rgba(249,115,22,0.15)] transition-all duration-200 cursor-pointer"
             >
               ✦ Ask AI about {callsign}
             </button>

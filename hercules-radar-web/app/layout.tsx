@@ -5,6 +5,8 @@ import "./globals.css";
 import SplashScreen from "@/components/SplashScreen";
 import Navbar from "@/components/Navbar";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { AiChatProvider } from "@/contexts/AiChatContext";
+import AiChatWidget from "@/components/AiChatWidget";
 import { Suspense } from "react";
 
 const sourceSerif4 = Source_Serif_4({
@@ -65,11 +67,14 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col bg-white dark:bg-[#0a0f1a]">
         {" "}
         <ThemeProvider>
-          <SplashScreen />
-          <Suspense fallback={<div className="h-20" />}>
-            <Navbar />
-          </Suspense>
-          <div className="pt-20">{children}</div>
+          <AiChatProvider>
+            <SplashScreen />
+            <Suspense fallback={<div className="h-20" />}>
+              <Navbar />
+            </Suspense>
+            <div className="pt-20">{children}</div>
+            <AiChatWidget />
+          </AiChatProvider>
         </ThemeProvider>
       </body>
     </html>
