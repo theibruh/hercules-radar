@@ -34,19 +34,23 @@ export async function GET(request: NextRequest) {
   const regionName = searchParams.get("region") ?? "australia";
   const region = REGIONS[regionName] ?? REGIONS["australia"];
 
+  const openskyUrl = `https://opensky-network.org/api/states/all?lamin=${region.lamin}&lomin=${region.lomin}&lamax=${region.lamax}&lomax=${region.lomax}&extended=1`;
+
   try {
+    // Try authenticated first (better rate limits)
+    // Falls back to unauthenticated if token fetch fails (e.g. on Vercel where auth.opensky times out)
+    let authHeaders: Record<string, string> = {};
+    try {
+      const token = await getOpenSkyAccessToken();
+      authHeaders = { Authorization: `Bearer ${token}` };
+    } catch (authError) {
+      console.warn("[/api/flights] Auth token failed, falling back to unauthenticated:", authError);
+    }
 
-    const token = await getOpenSkyAccessToken();
-
-    const response = await fetch(
-      `https://opensky-network.org/api/states/all?lamin=${region.lamin}&lomin=${region.lomin}&lamax=${region.lamax}&lomax=${region.lomax}&extended=1`,
-      {
-        next: { revalidate: 30 },
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
-      }
-    );
+    const response = await fetch(openskyUrl, {
+      next: { revalidate: 30 },
+      headers: authHeaders,
+    });
 
     if (!response.ok) {
       return NextResponse.json(
@@ -68,7 +72,7 @@ export async function GET(request: NextRequest) {
     console.error("[/api/flights] Fetch failed:", error);
     return NextResponse.json(
       { error: "Failed to fetch flights", flights: [], timestamp: "N/A" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
