@@ -153,16 +153,16 @@ export default function GooseMascot({ state, size = 72 }: GooseMascotProps) {
         <rect x="66" y="42" width="6" height="6" fill="#E0D8C8" />
 
         {/* ===== FEET ===== */}
-        {/* Left leg (ankle at x=24, toes centred: 18, 24, 30) */}
+        {/* Left leg (ankle at x=24, toes at x=18,24,30) */}
         <rect x="24" y="54" width="6" height="6" fill="#F0993C" />
         <rect x="18" y="60" width="6" height="6" fill="#F0993C" />
         <rect x="24" y="60" width="6" height="6" fill="#F0993C" />
         <rect x="30" y="60" width="6" height="6" fill="#F0993C" />
-        {/* Right leg (ankle at x=42, toes centred: 36, 42, 48) */}
-        <rect x="42" y="54" width="6" height="6" fill="#F0993C" />
-        <rect x="36" y="60" width="6" height="6" fill="#F0993C" />
+        {/* Right leg (ankle at x=48, toes at x=42,48,54) mirrored around center */}
+        <rect x="48" y="54" width="6" height="6" fill="#F0993C" />
         <rect x="42" y="60" width="6" height="6" fill="#F0993C" />
         <rect x="48" y="60" width="6" height="6" fill="#F0993C" />
+        <rect x="54" y="60" width="6" height="6" fill="#F0993C" />
 
         {/* ===== STATE EXTRAS ===== */}
 
