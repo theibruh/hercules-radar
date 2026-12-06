@@ -198,7 +198,7 @@ export default function Navbar() {
         }
         router.push(`/?${params.toString()}`);
       }}
-      className="font-heading bg-transparent border-0 border-b border-border-interactive outline-none text-text-primary text-[13px] font-medium tracking-wide w-full placeholder:text-text-muted pb-1 focus:border-accent transition-colors duration-200"
+      className="font-heading bg-transparent border-0 border-b border-border-interactive outline-none text-text-primary text-base font-medium tracking-wide w-full placeholder:text-text-muted pb-1 focus:border-accent transition-colors duration-200"
     />
   );
 

@@ -259,7 +259,7 @@ export default function AiChatWidget() {
               placeholder={activeFlight ? `Ask about ${flightLabel}...` : "Ask about aviation..."}
               maxLength={500}
               disabled={gooseState === "thinking"}
-              className="flex-1 bg-surface-card border border-border-subtle rounded-full px-4 py-2.5 text-[13px] text-text-primary placeholder:text-text-muted outline-none focus:border-accent/50 transition-colors disabled:opacity-50"
+              className="flex-1 bg-surface-card border border-border-subtle rounded-full px-4 py-2.5 text-base text-text-primary placeholder:text-text-muted outline-none focus:border-accent/50 transition-colors disabled:opacity-50"
             />
             <button
               onClick={handleSend}

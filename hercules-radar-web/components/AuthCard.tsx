@@ -201,7 +201,7 @@ export default function AuthCard({ onClose, verifiedBanner }: AuthCardProps) {
                         required
                         value={displayName}
                         onChange={(e) => setDisplayName(e.target.value)}
-                        className="auth-input w-full bg-transparent border-b border-border-subtle text-text-secondary text-[14px] pb-1.5 outline-none transition-colors"
+                        className="auth-input w-full bg-transparent border-b border-border-subtle text-text-secondary text-base pb-1.5 outline-none transition-colors"
                       />
                     </div>
                   )}
@@ -215,7 +215,7 @@ export default function AuthCard({ onClose, verifiedBanner }: AuthCardProps) {
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="auth-input w-full bg-transparent border-b border-border-subtle text-text-secondary text-[14px] pb-1.5 outline-none transition-colors"
+                      className="auth-input w-full bg-transparent border-b border-border-subtle text-text-secondary text-base pb-1.5 outline-none transition-colors"
                     />
                   </div>
 
@@ -229,7 +229,7 @@ export default function AuthCard({ onClose, verifiedBanner }: AuthCardProps) {
                       minLength={6}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="auth-input w-full bg-transparent border-b border-border-subtle text-text-secondary text-[14px] pb-1.5 outline-none transition-colors"
+                      className="auth-input w-full bg-transparent border-b border-border-subtle text-text-secondary text-base pb-1.5 outline-none transition-colors"
                     />
                   </div>
 
