@@ -4,6 +4,12 @@ import { useState, useEffect, useRef } from "react";
 import { useAiChat } from "@/contexts/AiChatContext";
 import GooseMascot from "@/components/GooseMascot";
 
+// Shape of a single chat message in the conversation
+interface ChatMessage {
+  role: "user" | "assistant";
+  content: string;
+}
+
 const AVIATION_FUN_FACTS = [
   "The Boeing 747 has over 6 million parts",
   "A pilot and co-pilot eat different meals to avoid food poisoning",
@@ -21,7 +27,10 @@ export default function AiChatWidget() {
   const { isOpen, activeFlight, openChat, closeChat } = useAiChat();
   const [gooseState, setGooseState] = useState<"idle" | "thinking" | "funfact">("idle");
   const [question, setQuestion] = useState("");
-  const [answer, setAnswer] = useState("");
+  // Full conversation: array of user and assistant messages
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  // Text being streamed in from the current response (null = not streaming)
+  const [streamingText, setStreamingText] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState("");
   const [funFact, setFunFact] = useState<string | null>(null);
   const [remainingQuestions, setRemainingQuestions] = useState<number | null>(null);
@@ -29,6 +38,15 @@ export default function AiChatWidget() {
   const funFactTimer = useRef<ReturnType<typeof setInterval> | null>(null);
   // Ref to abort an in-flight stream if the user closes the panel
   const abortRef = useRef<AbortController | null>(null);
+  // Ref for auto-scrolling the chat body to the latest message
+  const chatBodyRef = useRef<HTMLDivElement>(null);
+
+  // Auto-scroll to bottom when messages change or streaming text updates
+  useEffect(() => {
+    if (chatBodyRef.current) {
+      chatBodyRef.current.scrollTop = chatBodyRef.current.scrollHeight;
+    }
+  }, [messages, streamingText, gooseState]);
 
   // Fun fact rotation when chat is closed
   useEffect(() => {
@@ -62,17 +80,15 @@ export default function AiChatWidget() {
     };
   }, [isOpen]);
 
-  // Focus input when chat opens
+  // Focus input and reset state when chat opens
   useEffect(() => {
-    if (isOpen && inputRef.current) {
-      setTimeout(() => inputRef.current?.focus(), 100);
-    }
-    // Clear previous conversation when opening
-    if (isOpen) {
-      setAnswer("");
-      setErrorMessage("");
-      setQuestion("");
-    }
+    if (!isOpen) return;
+    setTimeout(() => inputRef.current?.focus(), 100);
+    // Fresh conversation each time the panel opens
+    setMessages([]);
+    setStreamingText(null);
+    setErrorMessage("");
+    setQuestion("");
   }, [isOpen]);
 
   // Cancel any in-flight stream when the panel closes
@@ -87,8 +103,15 @@ export default function AiChatWidget() {
     const trimmedQuestion = question.trim();
     if (!trimmedQuestion || gooseState === "thinking") return;
 
+    // Snapshot the current conversation before adding the new message
+    // This becomes the "history" sent to the API
+    const historySnapshot = [...messages];
+
+    // Immediately show the users question in the chat
+    const outgoingMessage: ChatMessage = { role: "user", content: trimmedQuestion };
+    setMessages((prev) => [...prev, outgoingMessage]);
+    setQuestion("");
     setGooseState("thinking");
-    setAnswer("");
     setErrorMessage("");
 
     // Create an AbortController so we can cancel the stream if needed
@@ -98,6 +121,7 @@ export default function AiChatWidget() {
     try {
       const requestBody: Record<string, unknown> = {
         question: trimmedQuestion,
+        history: historySnapshot,
       };
 
       // Attach flight context if viewing a specific flight
@@ -115,6 +139,8 @@ export default function AiChatWidget() {
       // Error responses still come back as JSON
       if (!response.ok) {
         const errData = await response.json();
+        // Pull back the user message since the request failed
+        setMessages((prev) => prev.slice(0, -1));
         setErrorMessage(errData.error || "Something went wrong.");
         setGooseState("idle");
         return;
@@ -123,6 +149,7 @@ export default function AiChatWidget() {
       // Stream the response text chunk by chunk
       const reader = response.body?.getReader();
       if (!reader) {
+        setMessages((prev) => prev.slice(0, -1));
         setErrorMessage("Something went wrong.");
         setGooseState("idle");
         return;
@@ -131,21 +158,30 @@ export default function AiChatWidget() {
       const decoder = new TextDecoder();
       let accumulated = "";
 
-      // Switch from thinking dots to showing the answer bubble
-      // as soon as the first chunk arrives
+      // Switch from thinking dots to showing the streaming bubble
       setGooseState("idle");
-      setQuestion("");
+      setStreamingText("");
 
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
         accumulated += decoder.decode(value, { stream: true });
-        setAnswer(accumulated);
+        setStreamingText(accumulated);
       }
 
-      // Handle edge case where stream completed but was empty
+      // Streaming complete: move the finished response into the messages array
+      setStreamingText(null);
+
       if (!accumulated) {
-        setAnswer("Hmm, I drew a blank. Try asking again!");
+        setMessages((prev) => [
+          ...prev,
+          { role: "assistant", content: "Hmm, I drew a blank. Try asking again!" },
+        ]);
+      } else {
+        setMessages((prev) => [
+          ...prev,
+          { role: "assistant", content: accumulated },
+        ]);
       }
 
       // Update remaining questions estimate
@@ -159,6 +195,9 @@ export default function AiChatWidget() {
       if (fetchErr instanceof DOMException && fetchErr.name === "AbortError") {
         return;
       }
+      // Pull back the user message and show the error
+      setMessages((prev) => prev.slice(0, -1));
+      setStreamingText(null);
       setErrorMessage("Could not reach the AI. Check your connection.");
       setGooseState("idle");
     } finally {
@@ -176,6 +215,10 @@ export default function AiChatWidget() {
   const flightLabel = activeFlight
     ? `${activeFlight.callsign?.trim() || activeFlight.icao24}`
     : null;
+
+  // Conversation is empty when no messages exist and nothing is streaming
+  const isConversationEmpty =
+    messages.length === 0 && streamingText === null && gooseState !== "thinking";
 
   return (
     <>
@@ -233,9 +276,12 @@ export default function AiChatWidget() {
           )}
 
           {/* Chat body */}
-          <div className="flex-1 overflow-y-auto px-4 py-4 flex flex-col gap-3">
-            {/* Welcome state */}
-            {!answer && !errorMessage && gooseState !== "thinking" && (
+          <div
+            ref={chatBodyRef}
+            className="flex-1 overflow-y-auto px-4 py-4 flex flex-col gap-3"
+          >
+            {/* Welcome state: shown only when no conversation has started */}
+            {isConversationEmpty && (
               <div className="flex flex-col items-center justify-center py-6 gap-3">
                 <GooseMascot state="idle" size={64} />
                 <p className="text-text-secondary text-[12px] text-center leading-relaxed">
@@ -247,7 +293,29 @@ export default function AiChatWidget() {
               </div>
             )}
 
-            {/* Thinking indicator */}
+            {/* Conversation messages */}
+            {messages.map((msg, msgIndex) =>
+              msg.role === "user" ? (
+                // User message bubble (right-aligned)
+                <div key={msgIndex} className="flex justify-end">
+                  <div className="bg-accent/15 rounded-xl rounded-tr-sm px-3.5 py-2.5 max-w-[85%]">
+                    <p className="text-[13px] text-text-primary leading-relaxed">{msg.content}</p>
+                  </div>
+                </div>
+              ) : (
+                // Assistant message bubble (left-aligned with goose icon)
+                <div key={msgIndex} className="flex items-start gap-2.5">
+                  <div className="shrink-0 mt-0.5">
+                    <GooseMascot state="idle" size={28} />
+                  </div>
+                  <div className="bg-surface-card rounded-xl rounded-tl-sm px-3.5 py-2.5">
+                    <p className="text-[13px] text-text-primary leading-relaxed">{msg.content}</p>
+                  </div>
+                </div>
+              )
+            )}
+
+            {/* Thinking indicator: shown after the user message while waiting for stream */}
             {gooseState === "thinking" && (
               <div className="flex items-start gap-2.5">
                 <GooseMascot state="thinking" size={28} />
@@ -261,14 +329,16 @@ export default function AiChatWidget() {
               </div>
             )}
 
-            {/* Answer */}
-            {answer && (
+            {/* Streaming response: shown while chunks are arriving */}
+            {streamingText !== null && (
               <div className="flex items-start gap-2.5">
                 <div className="shrink-0 mt-0.5">
                   <GooseMascot state="idle" size={28} />
                 </div>
                 <div className="bg-surface-card rounded-xl rounded-tl-sm px-3.5 py-2.5">
-                  <p className="text-[13px] text-text-primary leading-relaxed">{answer}</p>
+                  <p className="text-[13px] text-text-primary leading-relaxed">
+                    {streamingText || " "}
+                  </p>
                 </div>
               </div>
             )}
