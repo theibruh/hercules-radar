@@ -359,7 +359,7 @@ export default function AiChatWidget() {
           {/* Usage counter */}
           {remainingQuestions !== null && (
             <p className="text-[10px] text-text-secondary text-center py-1 shrink-0">
-              {remainingQuestions} of 20 questions remaining today
+              {remainingQuestions} of 60 questions remaining today
             </p>
           )}
 
