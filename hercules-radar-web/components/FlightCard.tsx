@@ -256,7 +256,7 @@ export default function FlightCard({ flightData }: FlightCardProps) {
             <button
               onClick={(e) => {
                 e.stopPropagation();
-                openChat(buildEnrichedFlight());
+                openChat(buildEnrichedFlight() as Flight);
               }}
               className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-accent-strong text-[12px] bg-accent-wash border border-accent-strong/35 hover:bg-accent-strong/18 hover:border-accent-strong/60 hover:shadow-[0_0_12px_rgba(249,115,22,0.15)] transition-all duration-200"
             >
