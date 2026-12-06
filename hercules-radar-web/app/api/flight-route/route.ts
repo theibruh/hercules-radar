@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getOpenSkyAccessToken } from "@/lib/opensky-auth";
+import { DEMO_ROUTES } from "@/lib/demo-routes";
 
 export async function GET(request: NextRequest) {
   const icao24 = request.nextUrl.searchParams.get("icao24");
@@ -10,25 +11,34 @@ export async function GET(request: NextRequest) {
 
   try {
     const token = await getOpenSkyAccessToken();
-    const nowSeconds = Math.floor(Date.now() / 1000/3600) * 3600; // Round down to the nearest hour to avoid OpenSky API errors as revalidation doesnt work when url keeps on changing due to seconds changing every second. 
+    const nowSeconds = Math.floor(Date.now() / 1000 / 3600) * 3600;
     const beginSeconds = nowSeconds - 24 * 60 * 60;
+
+    const controller = new AbortController();
+    const fetchTimeout = setTimeout(() => controller.abort(), 6000);
 
     const response = await fetch(
       `https://opensky-network.org/api/flights/aircraft?icao24=${icao24}&begin=${beginSeconds}&end=${nowSeconds}`,
       {
         headers: { Authorization: `Bearer ${token}` },
         next: { revalidate: 3600 },
-      }
+        signal: controller.signal,
+      },
     );
 
+    clearTimeout(fetchTimeout);
+
     if (!response.ok) {
-      return NextResponse.json({ route: null }, { status: response.status });
+      /* OpenSky returned an error; fall back to demo route if available */
+      const demoRoute = DEMO_ROUTES[icao24] ?? null;
+      return NextResponse.json({ route: demoRoute });
     }
 
     const flights = await response.json();
 
     if (!Array.isArray(flights) || flights.length === 0) {
-      return NextResponse.json({ route: null });
+      const demoRoute = DEMO_ROUTES[icao24] ?? null;
+      return NextResponse.json({ route: demoRoute });
     }
 
     const latest = flights[flights.length - 1];
@@ -39,8 +49,11 @@ export async function GET(request: NextRequest) {
         destination: latest.estArrivalAirport ?? null,
       },
     });
-  } catch (error) {
-    console.error("[/api/flight-route] Fetch failed:", error);
-    return NextResponse.json({ route: null }, { status: 500 });
+  } catch (fetchError) {
+    console.warn("[/api/flight-route] OpenSky unreachable, checking demo routes:", fetchError);
+
+    /* Graceful fallback: serve demo route so the card shows something */
+    const demoRoute = DEMO_ROUTES[icao24] ?? null;
+    return NextResponse.json({ route: demoRoute });
   }
 }
