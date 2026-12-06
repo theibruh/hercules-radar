@@ -252,7 +252,7 @@ export default function AiChatWidget() {
           <div className="flex items-center gap-2.5 px-4 py-3 border-b border-border-subtle shrink-0">
             <GooseMascot state={gooseState} size={32} />
             <div className="flex-1">
-              <p className="font-heading text-text-primary text-sm font-semibold tracking-wide">Hercules AI</p>
+              <p className="font-heading text-text-primary text-sm font-semibold tracking-wide">Hercules Goose</p>
             </div>
             <button
               onClick={closeChat}
