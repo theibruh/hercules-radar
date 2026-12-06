@@ -95,7 +95,7 @@ export default function CreateLogEntryModal({ onClose, onCreated }: CreateLogEnt
                 required
                 value={callsign}
                 onChange={(e) => setCallsign(e.target.value)}
-                className="w-full bg-transparent border-b border-border-interactive text-text-hover text-[14px] pb-1.5 outline-none focus:border-accent transition-colors"
+                className="w-full bg-transparent border-b border-border-interactive text-text-hover text-base pb-1.5 outline-none focus:border-accent transition-colors"
               />
             </div>
             <div>
@@ -105,7 +105,7 @@ export default function CreateLogEntryModal({ onClose, onCreated }: CreateLogEnt
               <input
                 value={aircraftType}
                 onChange={(e) => setAircraftType(e.target.value)}
-                className="w-full bg-transparent border-b border-border-interactive text-text-hover text-[14px] pb-1.5 outline-none focus:border-accent transition-colors"
+                className="w-full bg-transparent border-b border-border-interactive text-text-hover text-base pb-1.5 outline-none focus:border-accent transition-colors"
               />
             </div>
             <div>
@@ -115,7 +115,7 @@ export default function CreateLogEntryModal({ onClose, onCreated }: CreateLogEnt
               <input
                 value={registration}
                 onChange={(e) => setRegistration(e.target.value)}
-                className="w-full bg-transparent border-b border-border-interactive text-text-hover text-[14px] pb-1.5 outline-none focus:border-accent transition-colors"
+                className="w-full bg-transparent border-b border-border-interactive text-text-hover text-base pb-1.5 outline-none focus:border-accent transition-colors"
               />
             </div>
             <div>
@@ -125,7 +125,7 @@ export default function CreateLogEntryModal({ onClose, onCreated }: CreateLogEnt
               <input
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
-                className="w-full bg-transparent border-b border-border-interactive text-text-hover text-[14px] pb-1.5 outline-none focus:border-accent transition-colors"
+                className="w-full bg-transparent border-b border-border-interactive text-text-hover text-base pb-1.5 outline-none focus:border-accent transition-colors"
               />
             </div>
             <div>
@@ -136,7 +136,7 @@ export default function CreateLogEntryModal({ onClose, onCreated }: CreateLogEnt
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 rows={2}
-                className="w-full bg-transparent border-b border-border-interactive text-text-hover text-[14px] pb-1.5 outline-none focus:border-accent transition-colors resize-none"
+                className="w-full bg-transparent border-b border-border-interactive text-text-hover text-base pb-1.5 outline-none focus:border-accent transition-colors resize-none"
               />
             </div>
             <div>
