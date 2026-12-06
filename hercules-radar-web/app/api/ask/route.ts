@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getCategoryLabel } from "@/lib/aircraftCategory";
 
 // How many questions one user can ask per 24 hours
-const DAILY_QUOTA_PER_USER = 20;
+const DAILY_QUOTA_PER_USER = 60;
 
 // Simple in memory counter for global rate limiting
 // Resets when the server restarts, which is fine for a portfolio project
