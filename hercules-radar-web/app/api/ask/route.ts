@@ -13,7 +13,12 @@ const GLOBAL_WINDOW_MS = 60_000; // 60 seconds
 const GLOBAL_MAX_REQUESTS = 60;  // max 60 requests in that window
 
 // Max allowed request body size in bytes
-const MAX_BODY_BYTES = 2048;
+// Increased from 2KB to 16KB to accommodate conversation history
+const MAX_BODY_BYTES = 16_384;
+
+// Max number of history messages (user + assistant combined) to accept
+// 10 messages = 5 back and forth exchanges, keeps token costs reasonable
+const MAX_HISTORY_MESSAGES = 10;
 
 function isGloballyRateLimited(): boolean {
   const cutoff = Date.now() - GLOBAL_WINDOW_MS;
@@ -94,6 +99,63 @@ function isDemoEnvironment(): boolean {
   );
 }
 
+// Validate and sanitize conversation history sent from the client
+// Returns only valid alternating user/assistant pairs safe for the Claude API
+function validateConversationHistory(
+  rawHistory: unknown
+): Array<{ role: "user" | "assistant"; content: string }> {
+  if (!Array.isArray(rawHistory)) return [];
+
+  const sanitizedEntries: Array<{ role: "user" | "assistant"; content: string }> = [];
+
+  // Only keep the most recent messages within our cap
+  const recentSlice = rawHistory.slice(-MAX_HISTORY_MESSAGES);
+
+  for (const entry of recentSlice) {
+    if (
+      !entry ||
+      typeof entry !== "object" ||
+      (entry.role !== "user" && entry.role !== "assistant") ||
+      typeof entry.content !== "string" ||
+      entry.content.trim().length === 0
+    ) {
+      continue;
+    }
+
+    // Wrap user messages in XML tags for prompt injection protection
+    // Trim assistant messages to a reasonable length
+    const cleanContent =
+      entry.role === "user"
+        ? `<user_question>${entry.content.trim().slice(0, 500)}</user_question>`
+        : entry.content.trim().slice(0, 4000);
+
+    sanitizedEntries.push({ role: entry.role, content: cleanContent });
+  }
+
+  // Claude API requires strict role alternation starting with "user"
+  // Drop any message that breaks the user/assistant/user/assistant pattern
+  const alternatingMessages: Array<{ role: "user" | "assistant"; content: string }> = [];
+  let nextExpectedRole: "user" | "assistant" = "user";
+
+  for (const msg of sanitizedEntries) {
+    if (msg.role === nextExpectedRole) {
+      alternatingMessages.push(msg);
+      nextExpectedRole = nextExpectedRole === "user" ? "assistant" : "user";
+    }
+  }
+
+  // History must end with an assistant message (complete pairs only)
+  // If it ends with a dangling user message, drop it
+  if (
+    alternatingMessages.length > 0 &&
+    alternatingMessages[alternatingMessages.length - 1].role === "user"
+  ) {
+    alternatingMessages.pop();
+  }
+
+  return alternatingMessages;
+}
+
 const HERCULES_SYSTEM_PROMPT = `You are Hercules, the pixel goose mascot of Hercules Radar, a live flight tracking app. You have real personality: witty, curious, a bit cheeky, and obsessed with aviation. You speak in a casual, fun tone like a knowledgeable friend.
 
 Your expertise is aviation: aircraft, airlines, airports, flight tracking, aerospace history, and anything that flies.
@@ -134,7 +196,7 @@ When answering questions about these flights:
 
 export async function POST(request: NextRequest) {
   try {
-    // Body size check: reject anything over 2KB
+    // Body size check: reject anything over 16KB
     const contentLength = parseInt(request.headers.get("content-length") || "0");
     if (contentLength > MAX_BODY_BYTES) {
       return NextResponse.json(
@@ -205,10 +267,16 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Build the message for Claude
-    // Wrap user input in XML tags to create a boundary against prompt injection
-    // Only extract known flight fields to prevent arbitrary data being injected
-    let userContent: string;
+    // Validate conversation history from the client
+    const conversationHistory = validateConversationHistory(body.history);
+
+    // Build the system prompt
+    // Flight context lives in the system prompt so it persists across
+    // the entire conversation without needing to repeat it in each message
+    const isDemo = isDemoEnvironment();
+    let fullSystemPrompt = isDemo
+      ? `${HERCULES_SYSTEM_PROMPT}\n${DEMO_DATA_NOTICE}`
+      : HERCULES_SYSTEM_PROMPT;
 
     if (rawFlightSnapshot && typeof rawFlightSnapshot === "object" && !Array.isArray(rawFlightSnapshot)) {
       const safeSnapshot: Record<string, unknown> = {
@@ -225,17 +293,17 @@ export async function POST(request: NextRequest) {
         aircraftManufacturer: rawFlightSnapshot.aircraftManufacturer,
         aircraftType: rawFlightSnapshot.aircraftType,
       };
-      const flightContext = buildFlightContext(safeSnapshot);
-      userContent = `${flightContext}\n\n<user_question>${userQuestion}</user_question>`;
-    } else {
-      userContent = `<user_question>${userQuestion}</user_question>`;
+      fullSystemPrompt += `\n\n${buildFlightContext(safeSnapshot)}`;
     }
 
-    // Build the system prompt, injecting demo notice when applicable
-    const isDemo = isDemoEnvironment();
-    const fullSystemPrompt = isDemo
-      ? `${HERCULES_SYSTEM_PROMPT}\n${DEMO_DATA_NOTICE}`
-      : HERCULES_SYSTEM_PROMPT;
+    // Wrap the current question in XML tags for prompt injection protection
+    const currentUserContent = `<user_question>${userQuestion}</user_question>`;
+
+    // Assemble the full messages array: validated history + current question
+    const claudeMessages: Array<{ role: "user" | "assistant"; content: string }> = [
+      ...conversationHistory,
+      { role: "user" as const, content: currentUserContent },
+    ];
 
     // Stream the response from Claude Haiku with web search tool
     const anthropic = new Anthropic({
@@ -253,7 +321,7 @@ export async function POST(request: NextRequest) {
           max_uses: 2,
         },
       ],
-      messages: [{ role: "user", content: userContent }],
+      messages: claudeMessages,
     });
 
     // Pipe only text deltas into a ReadableStream for the client
