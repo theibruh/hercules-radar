@@ -1,12 +1,10 @@
 import "leaflet/dist/leaflet.css";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Rajdhani, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 import SplashScreen from "@/components/SplashScreen";
 import Navbar from "@/components/Navbar";
 import { ThemeProvider } from "@/components/ThemeProvider";
-import { AiChatProvider } from "@/contexts/AiChatContext";
-import AiChatWidget from "@/components/AiChatWidget";
 import { Suspense } from "react";
 
 const sourceSerif4 = Source_Serif_4({
@@ -35,6 +33,13 @@ export const metadata: Metadata = {
   title: "Hercules Radar: Live Flight Tracking",
   description:
     "Live flight tracking over global airspace. The way of the future.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
 };
 
 export default function RootLayout({
@@ -67,14 +72,11 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col bg-white dark:bg-[#0a0f1a]">
         {" "}
         <ThemeProvider>
-          <AiChatProvider>
-            <SplashScreen />
-            <Suspense fallback={<div className="h-20" />}>
-              <Navbar />
-            </Suspense>
-            <div className="pt-20">{children}</div>
-            <AiChatWidget />
-          </AiChatProvider>
+          <SplashScreen />
+          <Suspense fallback={<div className="h-20" />}>
+            <Navbar />
+          </Suspense>
+          <div className="pt-20">{children}</div>
         </ThemeProvider>
       </body>
     </html>
