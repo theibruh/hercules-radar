@@ -20,8 +20,25 @@ export default function FlightList({
 }: FlightListProps) {
   const [flights, setFlights] = useState(initialFlights);
   const [timestamp, setTimestamp] = useState(initialTimestamp);
-  const searchParams = useSearchParams();
-  const searchQuery = (searchParams.get("search") ?? "").toLowerCase();
+  const urlSearchParams = useSearchParams();
+
+  /* Local search state driven by the custom "hercules-search-update"
+     event from Navbar. This avoids depending on router.push which
+     triggers server navigation and the loading.tsx spinner. */
+  const [searchQuery, setSearchQuery] = useState(
+    (urlSearchParams.get("search") ?? "").toLowerCase(),
+  );
+
+  useEffect(() => {
+    function syncSearchFromUrl() {
+      const freshParams = new URLSearchParams(window.location.search);
+      setSearchQuery((freshParams.get("search") ?? "").toLowerCase());
+    }
+
+    window.addEventListener("hercules-search-update", syncSearchFromUrl);
+    return () =>
+      window.removeEventListener("hercules-search-update", syncSearchFromUrl);
+  }, []);
 
   useEffect(() => {
     const interval = setInterval(async () => {

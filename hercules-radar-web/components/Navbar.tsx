@@ -10,6 +10,20 @@ import { createClient } from "@/lib/supabase/client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+/* Dispatches a client only URL update so FlightList can filter
+   without triggering a full server navigation (which causes the
+   loading.tsx spinner and re fetches flights unnecessarily). */
+function emitSearchChange(value: string) {
+  const freshParams = new URLSearchParams(window.location.search);
+  if (value) {
+    freshParams.set("search", value);
+  } else {
+    freshParams.delete("search");
+  }
+  window.history.replaceState(null, "", `/?${freshParams.toString()}`);
+  window.dispatchEvent(new Event("hercules-search-update"));
+}
+
 export default function Navbar() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -184,20 +198,13 @@ export default function Navbar() {
     </div>
   );
 
+  /* Desktop search bar: uses emitSearchChange instead of router.push */
   const searchBar = (
     <input
       type="text"
       placeholder="Search callsign"
       defaultValue={searchParams.get("search") ?? ""}
-      onChange={(e) => {
-        const params = new URLSearchParams(searchParams.toString());
-        if (e.target.value) {
-          params.set("search", e.target.value);
-        } else {
-          params.delete("search");
-        }
-        router.push(`/?${params.toString()}`);
-      }}
+      onChange={(e) => emitSearchChange(e.target.value)}
       className="font-heading bg-transparent border-0 border-b border-border-interactive outline-none text-text-primary text-base font-medium tracking-wide w-full placeholder:text-text-muted pb-1 focus:border-accent transition-colors duration-200"
     />
   );
@@ -268,7 +275,7 @@ export default function Navbar() {
           </div>
         </div>
 
-        {/* Mobile filter bar — only on homepage */}
+        {/* Mobile filter bar: only on homepage */}
         {pathname === "/" && (
           <div className="md:hidden border-t border-border-subtle px-4 py-3 flex items-end gap-3">
             <div className="flex-1 min-w-0">
@@ -280,15 +287,7 @@ export default function Navbar() {
                   type="text"
                   placeholder="Callsign"
                   defaultValue={searchParams.get("search") ?? ""}
-                  onChange={(e) => {
-                    const params = new URLSearchParams(searchParams.toString());
-                    if (e.target.value) {
-                      params.set("search", e.target.value);
-                    } else {
-                      params.delete("search");
-                    }
-                    router.push(`/?${params.toString()}`);
-                  }}
+                  onChange={(e) => emitSearchChange(e.target.value)}
                   className="font-heading bg-transparent border-0 outline-none text-text-primary text-[13px] font-semibold tracking-wide w-full placeholder:text-text-muted"
                 />
               </div>
