@@ -44,6 +44,16 @@ export default function FlightCard({ flightData }: FlightCardProps) {
 
   const callsign = flightData.callsign?.trim() || "N/A";
 
+  // Build enriched flight data that includes aircraft info from hexdb/planespotters
+  // so the AI assistant knows the actual aircraft model instead of guessing
+  const buildEnrichedFlight = () => {
+    const enriched: Record<string, unknown> = { ...flightData };
+    if (registration) enriched.registration = registration;
+    if (aircraftModel?.manufacturer) enriched.aircraftManufacturer = aircraftModel.manufacturer;
+    if (aircraftModel?.type) enriched.aircraftType = aircraftModel.type;
+    return enriched;
+  };
+
   return (
     <div
       onClick={() => setIsExpanded(!isExpanded)}
@@ -246,7 +256,7 @@ export default function FlightCard({ flightData }: FlightCardProps) {
             <button
               onClick={(e) => {
                 e.stopPropagation();
-                openChat(flightData);
+                openChat(buildEnrichedFlight());
               }}
               className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-accent-strong text-[12px] bg-accent-wash border border-accent-strong/35 hover:bg-accent-strong/18 hover:border-accent-strong/60 hover:shadow-[0_0_12px_rgba(249,115,22,0.15)] transition-all duration-200"
             >

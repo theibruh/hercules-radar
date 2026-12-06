@@ -27,6 +27,8 @@ export default function AiChatWidget() {
   const [remainingQuestions, setRemainingQuestions] = useState<number | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const funFactTimer = useRef<ReturnType<typeof setInterval> | null>(null);
+  // Ref to abort an in-flight stream if the user closes the panel
+  const abortRef = useRef<AbortController | null>(null);
 
   // Fun fact rotation when chat is closed
   useEffect(() => {
@@ -73,6 +75,14 @@ export default function AiChatWidget() {
     }
   }, [isOpen]);
 
+  // Cancel any in-flight stream when the panel closes
+  useEffect(() => {
+    if (!isOpen && abortRef.current) {
+      abortRef.current.abort();
+      abortRef.current = null;
+    }
+  }, [isOpen]);
+
   const handleSend = async () => {
     const trimmedQuestion = question.trim();
     if (!trimmedQuestion || gooseState === "thinking") return;
@@ -80,6 +90,10 @@ export default function AiChatWidget() {
     setGooseState("thinking");
     setAnswer("");
     setErrorMessage("");
+
+    // Create an AbortController so we can cancel the stream if needed
+    const abortController = new AbortController();
+    abortRef.current = abortController;
 
     try {
       const requestBody: Record<string, unknown> = {
@@ -95,19 +109,44 @@ export default function AiChatWidget() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(requestBody),
+        signal: abortController.signal,
       });
 
-      const data = await response.json();
-
+      // Error responses still come back as JSON
       if (!response.ok) {
-        setErrorMessage(data.error || "Something went wrong.");
+        const errData = await response.json();
+        setErrorMessage(errData.error || "Something went wrong.");
         setGooseState("idle");
         return;
       }
 
-      setAnswer(data.answer);
+      // Stream the response text chunk by chunk
+      const reader = response.body?.getReader();
+      if (!reader) {
+        setErrorMessage("Something went wrong.");
+        setGooseState("idle");
+        return;
+      }
+
+      const decoder = new TextDecoder();
+      let accumulated = "";
+
+      // Switch from thinking dots to showing the answer bubble
+      // as soon as the first chunk arrives
       setGooseState("idle");
       setQuestion("");
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        accumulated += decoder.decode(value, { stream: true });
+        setAnswer(accumulated);
+      }
+
+      // Handle edge case where stream completed but was empty
+      if (!accumulated) {
+        setAnswer("Hmm, I drew a blank. Try asking again!");
+      }
 
       // Update remaining questions estimate
       if (remainingQuestions === null) {
@@ -115,9 +154,15 @@ export default function AiChatWidget() {
       } else if (remainingQuestions > 0) {
         setRemainingQuestions(remainingQuestions - 1);
       }
-    } catch {
+    } catch (fetchErr) {
+      // Ignore abort errors (user closed the panel mid-stream)
+      if (fetchErr instanceof DOMException && fetchErr.name === "AbortError") {
+        return;
+      }
       setErrorMessage("Could not reach the AI. Check your connection.");
       setGooseState("idle");
+    } finally {
+      abortRef.current = null;
     }
   };
 
@@ -137,12 +182,12 @@ export default function AiChatWidget() {
       {/* Fun fact tooltip */}
       {funFact && !isOpen && (
         <div className="fixed bottom-24 right-4 md:bottom-28 md:right-8 z-50 max-w-[220px] animate-fade-in">
-          <div className="bg-surface-card-hover border border-accent/30 rounded-xl px-3 py-2.5 text-[11px] text-text-secondary leading-relaxed shadow-lg">
+          <div className="bg-surface-panel border-2 border-accent/40 rounded-xl px-3 py-2.5 text-[11px] text-text-secondary leading-relaxed shadow-[0_4px_24px_rgba(0,0,0,0.5)]">
             <p className="text-[9px] uppercase tracking-widest text-accent font-heading mb-1">Fun fact</p>
             {funFact}
           </div>
           {/* Little triangle pointing to goose */}
-          <div className="absolute -bottom-1.5 right-6 w-3 h-3 bg-surface-card-hover border-r border-b border-accent/30 rotate-45" />
+          <div className="absolute -bottom-1.5 right-6 w-3 h-3 bg-surface-panel border-r-2 border-b-2 border-accent/40 rotate-45" />
         </div>
       )}
 

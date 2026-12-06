@@ -79,7 +79,7 @@ export default function RootLayout({
             <Suspense fallback={<div className="h-20" />}>
               <Navbar />
             </Suspense>
-            <div className="pt-20">{children}</div>
+            <div className="pt-32 md:pt-20">{children}</div>
             <AiChatWidget />
           </AiChatProvider>
         </ThemeProvider>
