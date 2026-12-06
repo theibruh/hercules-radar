@@ -1,0 +1,51 @@
+# CI pipeline for Hercules Radar
+# Runs on every push to main and on pull requests
+# Catches TypeScript errors and build failures before they hit production
+
+name: CI
+
+# WHEN does this run?
+on:
+  push:
+    branches: [main]        # runs when you push directly to main
+  pull_request:
+    branches: [main]        # runs when someone opens a PR targeting main
+
+# WHAT does it do?
+jobs:
+  build:
+    name: Type Check and Build
+    runs-on: ubuntu-latest   # spins up a fresh Linux machine
+
+    defaults:
+      run:
+        working-directory: hercules-radar-web   # all commands run inside the Next.js folder
+
+    steps:
+      # Step 1: Pull down your code onto the CI machine
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Step 2: Install Node.js (same version you develop with)
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: hercules-radar-web/package-lock.json
+
+      # Step 3: Install all your npm packages
+      - name: Install dependencies
+        run: npm ci
+        # npm ci is like npm install but stricter
+        # it uses the exact versions from package-lock.json
+        # faster and more reliable for CI
+
+      # Step 4: Run the full Next.js build (includes TypeScript type checking)
+      - name: Build
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: "https://placeholder.supabase.co"
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: "placeholder"
+          # these are fake values just so the build doesn't crash
+          # looking for missing env vars. The real ones stay in Vercel.
