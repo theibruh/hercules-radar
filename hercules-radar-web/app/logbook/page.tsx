@@ -114,7 +114,7 @@ export default function LogbookPage() {
 
       <button
         onClick={() => setShowCreate(true)}
-        className="fixed bottom-5 right-5 md:bottom-8 md:right-8 w-14 h-14 rounded-full bg-accent text-surface-page flex items-center justify-center text-2xl font-bold shadow-[0_4px_20px_rgba(0,0,0,0.3)] z-30"
+        className="fixed bottom-5 left-5 md:bottom-8 md:left-8 w-14 h-14 rounded-full bg-accent text-surface-page flex items-center justify-center text-2xl font-bold shadow-[0_4px_20px_rgba(0,0,0,0.3)] z-30"
         aria-label="Create new log entry"
       >
         +
